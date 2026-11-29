@@ -145,6 +145,25 @@ header .status .dot{width:7px;height:7px;border-radius:50%;background:#4ade80;bo
 .urt-filter:hover{border-color:var(--brand)}
 .urt-filter.active{background:var(--grad);color:#fff;border-color:transparent}
 .urt-empty{text-align:center;color:var(--muted);font-size:13px;padding:18px 8px}
+/* Onboarding-Fahrplan */
+.onb-wrap{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 14px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.onb-intro{font-size:12.5px;line-height:1.55;color:var(--muted);text-align:center;max-width:600px;margin:2px auto 2px}
+.onb-prog-wrap{width:100%;max-width:620px;margin:0 auto}
+.onb-week{width:100%;max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:9px}
+.onb-week-h{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:800;color:var(--brand-ink)}
+.onb-week-badge{flex:0 0 auto;background:var(--grad);color:#fff;border-radius:999px;padding:3px 11px;font-size:11.5px}
+.onb-day{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:13px 15px;box-shadow:var(--shadow-sm)}
+.onb-day.review{background:var(--surface-2);border-style:dashed}
+.onb-day-h{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.onb-day-tag{flex:0 0 auto;font-weight:800;font-size:11.5px;color:var(--muted);background:var(--surface-2);border-radius:8px;padding:3px 8px;min-width:46px;text-align:center}
+.onb-day.review .onb-day-tag{background:var(--surface)}
+.onb-day-t{font-size:13.5px;font-weight:700;color:var(--text);flex:1}
+.onb-day-ck{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.onb-day-ck input{width:17px;height:17px;accent-color:var(--brand);cursor:pointer}
+.onb-items{display:flex;flex-wrap:wrap;gap:7px}
+.onb-chip{background:var(--surface-2);color:var(--brand-ink);border:1px solid var(--border);border-radius:11px;padding:7px 11px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s;text-align:left}
+.onb-chip:hover{border-color:var(--brand);transform:translateY(-1px)}
+.onb-review-note{font-size:12.5px;color:var(--muted);font-style:italic}
 /* scrollbars */
 #chat::-webkit-scrollbar,.chips::-webkit-scrollbar,.witz-wrap::-webkit-scrollbar,.urt-wrap::-webkit-scrollbar{width:8px}
 #chat::-webkit-scrollbar-thumb,.chips::-webkit-scrollbar-thumb,.witz-wrap::-webkit-scrollbar-thumb,.urt-wrap::-webkit-scrollbar-thumb{background:rgba(100,116,139,.25);border-radius:8px}
@@ -286,6 +305,7 @@ mark.hl{background:rgba(250,204,21,.5);color:inherit;border-radius:3px;padding:0
   </header>
   <div class="tabs" id="tabs" role="tablist" aria-label="Ansicht wählen">
     <button class="tab active" id="tab-assist" role="tab" aria-selected="true" aria-controls="assistView" data-tab="assist" type="button" onclick="switchTab('assist')">💬 Chat</button>
+    <button class="tab" id="tab-onb" role="tab" aria-selected="false" aria-controls="onbView" data-tab="onb" type="button" onclick="switchTab('onb')">🧭 Onboarding</button>
     <button class="tab" id="tab-glossar" role="tab" aria-selected="false" aria-controls="glossarView" data-tab="glossar" type="button" onclick="switchTab('glossar')">📖 Glossar</button>
     <button class="tab" id="tab-urteil" role="tab" aria-selected="false" aria-controls="urteilView" data-tab="urteil" type="button" onclick="switchTab('urteil')">⚖️ Urteile</button>
   </div>
@@ -297,6 +317,9 @@ mark.hl{background:rgba(250,204,21,.5);color:inherit;border-radius:3px;padding:0
       <textarea id="ta" rows="1" placeholder="Frage eingeben…" aria-label="Frage eingeben" onkeydown="onKey(event)" oninput="autoGrow(this);acUpdate(this.value)" onblur="setTimeout(acHide,150)"></textarea>
       <button class="sendbtn" id="sendBtn" onclick="sendMsg()" aria-label="Nachricht senden">➤</button>
     </div>
+  </div>
+  <div id="onbView" class="view hidden" role="tabpanel" aria-labelledby="tab-onb">
+    <div class="onb-wrap" id="onbWrap"></div>
   </div>
   <div id="glossarView" class="view hidden" role="tabpanel" aria-labelledby="tab-glossar">
     <div class="glo-wrap" id="gloWrap"></div>
@@ -643,7 +666,7 @@ function renderWitz(){
 function todayWitz(){witzIdx=jokeIndexToday();renderWitz();}
 function nextWitz(){witzIdx=(witzIdx+1)%WITZE.length;renderWitz();}
 function switchTab(t){
-  const map={assist:'assistView',glossar:'glossarView',urteil:'urteilView',witz:'witzView'};
+  const map={assist:'assistView',onb:'onbView',glossar:'glossarView',urteil:'urteilView',witz:'witzView'};
   document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false');});
   for(const k in map){
     document.getElementById(map[k]).classList.toggle('hidden',k!==t);
@@ -700,6 +723,48 @@ function applyUrtFilter(){
     c.classList.toggle('hidden',!show);if(show)shown++;
   });
   var e=document.getElementById('urtEmpty');if(e)e.classList.toggle('hidden',shown>0);
+}
+
+/* ---------- Onboarding-Fahrplan ---------- */
+function onbDoneSet(){try{var a=JSON.parse(localStorage.getItem('va_onb_done'));return Array.isArray(a)?new Set(a):new Set();}catch(e){return new Set();}}
+function onbDoneSave(set){try{localStorage.setItem('va_onb_done',JSON.stringify(Array.from(set)));}catch(e){}}
+function onbTotalDays(){var n=0;ONBOARDING.forEach(function(w){n+=w.tage.length;});return n;}
+function openFromOnboarding(q){switchTab('assist');ta.value=q;sendMsg();}
+function renderOnboarding(){
+  var wrap=document.getElementById('onbWrap');if(!wrap||typeof ONBOARDING==='undefined')return;
+  var done=onbDoneSet();var total=onbTotalDays();
+  var html='<div class="onb-intro">🧭 Fahrplan für die ersten 4 Wochen – Tag für Tag die wichtigsten Abläufe. Am besten zusammen im Team durchgehen und erledigte Tage abhaken.</div>';
+  html+='<div class="onb-prog-wrap"><div class="ck-prog-lbl" id="onbProgLbl"></div><div class="ck-prog"><i id="onbProgBar"></i></div></div>';
+  ONBOARDING.forEach(function(w){
+    html+='<div class="onb-week"><div class="onb-week-h"><span class="onb-week-badge">Woche '+w.woche+'</span>'+esc(w.titel)+'</div>';
+    w.tage.forEach(function(t){
+      var isDone=done.has(t.tag);
+      html+='<div class="onb-day'+(t.review?' review':'')+'"><div class="onb-day-h">'
+        +'<span class="onb-day-tag">Tag '+t.tag+'</span><span class="onb-day-t">'+esc(t.titel)+'</span>'
+        +'<label class="onb-day-ck"><input type="checkbox" data-tag="'+t.tag+'"'+(isDone?' checked':'')+'> erledigt</label></div>';
+      if(t.items.length){
+        html+='<div class="onb-items">'+t.items.map(function(q){return '<button type="button" class="onb-chip" data-q="'+esc(q).replace(/"/g,'&quot;')+'">'+esc(q)+'</button>';}).join('')+'</div>';
+      }
+      if(t.review){html+='<div class="onb-review-note" style="margin-top:'+(t.items.length?'9px':'0')+'">🔁 Offene Fragen gemeinsam im Team klären, bevor es weitergeht.</div>';}
+      html+='</div>';
+    });
+    html+='</div>';
+  });
+  wrap.innerHTML=html;
+  wrap.querySelectorAll('.onb-chip').forEach(function(b){b.addEventListener('click',function(){openFromOnboarding(b.dataset.q);});});
+  wrap.querySelectorAll('.onb-day-ck input').forEach(function(box){
+    box.addEventListener('change',function(){
+      var tag=+box.dataset.tag;var set=onbDoneSet();
+      if(box.checked)set.add(tag);else set.delete(tag);
+      onbDoneSave(set);onbUpdateProg();
+    });
+  });
+  onbUpdateProg();
+}
+function onbUpdateProg(){
+  var done=onbDoneSet();var total=onbTotalDays();var n=done.size;
+  var lbl=document.getElementById('onbProgLbl');if(lbl)lbl.textContent=n+' von '+total+' Tagen erledigt';
+  var bar=document.getElementById('onbProgBar');if(bar)bar.style.width=(total?Math.round(n/total*100):0)+'%';
 }
 
 /* ---------- Glossar ---------- */
@@ -820,6 +885,7 @@ function openIntro(){
     +'<div class="intro-slide">'
     +'<div class="intro-li"><span class="ico">⌨️</span><div><b>Frage eingeben</b> – tippe dein Anliegen (z. B. „Kaution auflösen"). Tippfehler sind ok; Vorschläge erscheinen schon beim Tippen.</div></div>'
     +'<div class="intro-li"><span class="ico">🧭</span><div><b>Start hier</b> – der geführte Einstieg zeigt die wichtigsten Abläufe für den Anfang.</div></div>'
+    +'<div class="intro-li"><span class="ico">🗓️</span><div><b>Onboarding</b> – 4-Wochen-Fahrplan für neue Kolleg:innen, Tag für Tag zum gemeinsamen Durcharbeiten im Team.</div></div>'
     +'<div class="intro-li"><span class="ico">📖</span><div><b>Glossar</b> – Kürzel wie SAP, OPCC oder nscale kurz erklärt.</div></div>'
     +'<div class="intro-li"><span class="ico">☑️</span><div><b>Checkliste</b> – mehrstufige Abläufe kannst du Schritt für Schritt abhaken.</div></div>'
     +'<div class="intro-li"><span class="ico">📲</span><div><b>Offline</b> – über das Browser-Menü „Zum Startbildschirm hinzufügen" installierbar und ohne Netz nutzbar.</div></div>'
@@ -838,6 +904,7 @@ renderChips();
 todayWitz();
 renderUrteile();
 renderGlossar();
+renderOnboarding();
 try{if(!localStorage.getItem('va_intro'))setTimeout(openIntro,500);}catch(e){}
 /* Feedback-Auswertung: über #auswertung oder 5× Tippen auf die Fußzeile */
 if(location.hash==='#auswertung')openAuswertung();

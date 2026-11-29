@@ -2,7 +2,7 @@
    Daten des Ablauf-Assistenten – getrennt von der Logik.
    Wird von chatbot.html VOR dem Hauptskript geladen.
    Enthaelt: REF/FILEHINT/SUPPORT_MAIL, FAQ, FALLBACK, CATS, REL,
-   WITZE, URTEILE. Nur Inhalte pflegen – keine Programmlogik.
+   WITZE, URTEILE, ONBOARDING. Nur Inhalte pflegen – keine Programmlogik.
    ============================================================ */
 
 /* Zentraler Verweis auf die Ablage der Ablauf-Dokumente */
@@ -408,4 +408,38 @@ const GLOSSAR=[
   {k:'Conny', t:'Externer Legal-Tech-Dienstleister im Zusammenhang mit Mietpreisbremse-Ansprüchen („aus abgetretenem Recht").'},
   {k:'Indexmiete', t:'Miete, die sich an den Verbraucherpreisindex koppelt (Indexklausel); Anpassungen werden in SAP gepflegt.'},
   {k:'Staffelmiete', t:'Miete mit vertraglich festgelegten, gestaffelten Erhöhungen zu bestimmten Zeitpunkten.'}
+];
+
+/* ---------- Onboarding-Fahrplan (4 Wochen / 20 Arbeitstage) für neue Kolleg:innen ----------
+   Jeder Tag verweist nur auf FAQ-Titel, die oben bereits existieren (keine Doppelpflege).
+   Tage mit review:true sind reine Rückblick-/Fragetage ohne neuen Stoff. */
+const ONBOARDING=[
+  {woche:1, titel:'Ankommen, Organisation & IT', tage:[
+    {tag:1, titel:'Erster Tag – Orientierung', items:['Was ist dieser Assistent?','Was kann der Assistent?','Wo finde ich die Dateien?','Arbeitstagsablauf (morgens)']},
+    {tag:2, titel:'Postfach & Abwesenheit', items:['Öffentlichen Ordner einbinden (Outlook)','Outlook-Abwesenheit einrichten','Abwesenheitsnotiz (Vorlage)']},
+    {tag:3, titel:'Archiv, Drucker & Rundschreiben', items:['Elektronisches Archiv (nscale)','Kartenregistrierung (Drucker)','Rundschreiben erstellen & drucken','DOKU@WEB – Zugang & Rechnungen']},
+    {tag:4, titel:'Zeiterfassung & Ablage', items:['Arbeitsmappen (Mappenfarben)','Arbeitszeiterfassung (ATOSS – Ein-/Ausbuchen)','ATOSS – Urlaub, Korrekturen & Stundenzettel']},
+    {tag:5, titel:'Rückblick Woche 1', items:[], review:true}
+  ]},
+  {woche:2, titel:'Neuvermietung & Vertrag', tage:[
+    {tag:6, titel:'Vertrag versenden & bearbeiten', items:['Mietvertrag versenden','Mietvertragsbearbeitung (ohne BauO)']},
+    {tag:7, titel:'Aktivierung & Pflege', items:['Vertragsaktivierung','MV/NT-Pflege nach Gegenzeichnung','Klingelschildbestellungen']},
+    {tag:8, titel:'Verlängerung & Index', items:['Verlängerung von Mietverträgen (SAP)','Indexpflege & Lastschrift-Sperren','Indexklausel (Mustertext Indexmiete)','Index-Überprüfung in SAP (hängende Anpassungen)']},
+    {tag:9, titel:'Mietpreisbremse & Mieterwechsel', items:['Mietpreisbremse – zulässige Miete bei Neuvermietung','Mietpreisanfrage über Abt.-Leiter Vertrieb Wohnen (an Eigentümer)','Debitorischer Hauptmieterwechsel (SAP)']},
+    {tag:10, titel:'Rückblick Woche 2', items:[], review:true}
+  ]},
+  {woche:3, titel:'Kündigung, Abnahme & Kaution', tage:[
+    {tag:11, titel:'Kündigung', items:['Kündigungsbestätigung','Hinweise für Abnahmen']},
+    {tag:12, titel:'Abnahme', items:['Abnahme (Rückgabe)','Abnahmeprotokoll vorbereiten']},
+    {tag:13, titel:'Kaution', items:['Kautionskonto anlegen + Referenznummer','Kaution auflösen (Teil-/Gesamt)','Sicherheitseinbehalt (SE) bestimmen']},
+    {tag:14, titel:'Sonderfälle & Instandsetzung nach Auszug', items:['Renovierungsaufforderung (ReNo)','Kostenschätzung','Aufhebungsvereinbarungen','Leerstand Strom (An-/Abmeldung)']},
+    {tag:15, titel:'Rückblick Woche 3', items:[], review:true}
+  ]},
+  {woche:4, titel:'Instandsetzung, Forderungen & Recht', tage:[
+    {tag:16, titel:'Instandsetzung & Mängel', items:['Aufzug-Stillstand (Meldung & Nachverfolgung)','Mängelmeldung über den externen Ticker (Instandsetzung)','Zugang zum Ticker / Hausmanager (Instandsetzung)','Mieterservice – Mängelmeldung durch Mieter','Bestellnummer anlegen (SAP)']},
+    {tag:17, titel:'Forderungen & Titel', items:['Buchung von Titeln (Forderungen gegen uns)','Zwangsvollstreckung vermeiden (Titel)','Mahnlisten-Abkürzungen']},
+    {tag:18, titel:'Recht & externe Anwälte', items:['Externe Rechtsanwälte','Widersprüche Betriebs-/Heizkosten (NKA)','Kennzeichnung Urteile/Vergleiche (E-Mail)']},
+    {tag:19, titel:'Mietpreisbremsefälle (MPB)', items:['Conny / „aus abgetretenem Recht" (Mietpreisbremse)','Mietpreisbremsefälle – Fallordner anlegen & bearbeiten (MPB)','Dateibenennung im MPB-Fallordner (Nomenklatur)','Mietspiegelanpassung – Wiedervorlagen (Zustimmung & Klagefrist)','Mietspiegelabfragen & gesicherte Mieten (Mitteilung an Vertrieb)']},
+    {tag:20, titel:'SAP-Feinschliff & Gesamt-Rückblick', items:['Pflege der Umsatzmeldungen (Umsatzmiete, SAP)','Fläche anpassen in SAP (Flächenwanderung)'], review:true}
+  ]}
 ];
