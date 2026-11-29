@@ -1,7 +1,7 @@
 /* Service Worker – Ablauf-Assistent der Wohnraumverwaltung
    Cache-first mit Netzwerk-Fallback. Bei jedem Release CACHE-Namen erhöhen,
    damit die neue Version sicher ausgeliefert wird. */
-const CACHE = 'ablauf-assistent-20260928';
+const CACHE = 'ablauf-assistent-20261129';
 const ASSETS = [
   './',
   'index.html',
