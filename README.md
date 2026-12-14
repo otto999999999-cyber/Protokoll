@@ -1,7 +1,11 @@
-# Ablauf-Assistent der Wohnraumverwaltung
+# Ablauf-Assistent der Wohnraumverwaltung — stillgelegt
 
-Interner Prozess-Assistent (FAQ/Abläufe, Glossar, Urteile) für die
-Wohnraumverwaltung. Reaktiviert am 2026-11-19 nach vorübergehender
-Stilllegung.
+**Status: deaktiviert / offline** (Stand 2026-12-14).
+
+Die vollständige App inkl. aller Abläufe liegt weiterhin sicher im
+privaten Repo `Protokoll-intern`. Diese Seite liefert nur eine
+Abschaltseite + Kill-Switch (leert Caches, meldet Service Worker ab),
+damit auch bereits installierte/offline gespeicherte Kopien auf den
+Geräten beim nächsten Online-Öffnen deaktiviert werden.
 
 Live: https://otto999999999-cyber.github.io/Protokoll/
